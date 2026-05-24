@@ -5,7 +5,6 @@ import operator
 import os
 import time
 import typing
-from distutils import util
 from urllib import parse
 
 import aiodns
@@ -40,6 +39,16 @@ QueryParameters = typing.Union[dict, list, tuple, None]
 
 Timeout = typing.Union[int, float, None]
 """Type annotation for timeout values"""
+
+
+def _strtobool(value: str) -> int:
+    """Convert common configuration strings to 1 or 0."""
+    normalized = value.lower()
+    if normalized in ('y', 'yes', 't', 'true', 'on', '1'):
+        return 1
+    if normalized in ('n', 'no', 'f', 'false', 'off', '0'):
+        return 0
+    raise ValueError('invalid truth value {!r}'.format(value))
 
 
 class QueryResult:
@@ -476,17 +485,17 @@ class ApplicationMixin:
                     DEFAULT_POSTGRES_CONNECTION_TIMEOUT))),
             'enable_hstore': self.settings.get(
                 'postgres_hstore',
-                util.strtobool(
+                _strtobool(
                     os.environ.get(
                         'POSTGRES_HSTORE', DEFAULT_POSTGRES_HSTORE))),
             'enable_json': self.settings.get(
                 'postgres_json',
-                util.strtobool(
+                _strtobool(
                     os.environ.get(
                         'POSTGRES_JSON', DEFAULT_POSTGRES_JSON))),
             'enable_uuid': self.settings.get(
                 'postgres_uuid',
-                util.strtobool(
+                _strtobool(
                     os.environ.get(
                         'POSTGRES_UUID', DEFAULT_POSTGRES_UUID))),
             'query_timeout': int(self.settings.get(

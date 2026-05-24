@@ -361,6 +361,25 @@ class PostgresStatusTestCase(asynctest.TestCase):
              'pool_free': 0})
 
 
+class StrToBoolTestCase(unittest.TestCase):
+
+    def test_truthy_values(self):
+        for value in ('y', 'yes', 't', 'true', 'on', '1',
+                      'Y', 'YES', 'T', 'TRUE', 'ON', 'True'):
+            with self.subTest(value=value):
+                self.assertEqual(sprockets_postgres._strtobool(value), 1)
+
+    def test_falsy_values(self):
+        for value in ('n', 'no', 'f', 'false', 'off', '0',
+                      'N', 'NO', 'F', 'FALSE', 'OFF'):
+            with self.subTest(value=value):
+                self.assertEqual(sprockets_postgres._strtobool(value), 0)
+
+    def test_invalid_value(self):
+        with self.assertRaisesRegex(ValueError, 'invalid truth value'):
+            sprockets_postgres._strtobool('maybe')
+
+
 class ReconnectionTestCast(TestCase):
 
     @ttesting.gen_test
